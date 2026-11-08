@@ -17,24 +17,31 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
-tauri-plugin-log = "2"
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+thiserror = "2"
+
+# Desktop (Windows) only: the Python engine, SQLite history, single instance, updater, Lite
+# components. The Android build runs the PDF tools in the WebView instead (D-047).
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-log = "2"
 tokio = { version = "1", features = ["process", "io-util", "sync", "time", "macros", "rt"] }
 rusqlite = { version = "0.32", features = ["bundled"] }
-thiserror = "2"
 uuid = { version = "1", features = ["v4"] }
 tauri-plugin-single-instance = "2"
 base64 = "0.22"
 tauri-plugin-updater = "2"
-
 # Lite installer components (D-046): same HTTP/TLS stack as the updater, pinned SHA-256, zip packs.
 reqwest = { version = "0.13", default-features = false, features = ["stream", "rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 futures-util = { version = "0.3", default-features = false }
 sha2 = "0.10"
 zip = { version = "4", default-features = false, features = ["deflate"] }
+
+# Phones: read picked files and save results through Android's document provider (D-047).
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-fs = "2"
 
 [dev-dependencies]
 tempfile = "3"

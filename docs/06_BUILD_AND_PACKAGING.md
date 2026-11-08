@@ -179,3 +179,54 @@ gh release create v<version> "$nsis\PDFForge_<version>_x64-setup.exe" "$nsis\PDF
   tauri-bundler, and the bootstrapper by its Microsoft Authenticode signature (Microsoft updates
   that file, so a fixed hash would go stale). `build-all.ps1` runs the same script locally.
   When Tauri is upgraded, update the pinned NSIS version and hashes in the script.
+
+## 9. Android app (iOS later) — D-047
+The same `app/` project builds the Android app. On a phone the UI switches to the mobile layout
+(`src/app/Entry.tsx` → `src/mobile/`), and the core PDF tools run **in the WebView**
+(`src/mobile/engine`: pdf-lib (cantoo fork, for AES-256) and pdf.js). There is no Python
+engine, LibreOffice or Tesseract on phones. Rust only provides the file picker and saving
+(`src-tauri/src/mobile.rs`, dialog + fs plugins); every desktop-only module is gated behind
+`#[cfg(desktop)]` and its crates are target-gated in `Cargo.toml`.
+
+**Tools on the phone:** Merge, Split, Remove pages, Extract pages, Rotate, Compress, Image → PDF,
+PDF → images, Page numbers, Watermark, Sign (drawn signature), Protect (AES-256), Unlock, and a
+viewer. Everything else (Office/web conversions, OCR, editor, redaction, compare, forms,
+workflows, batch) is Windows-only for now.
+
+**Prerequisites:** Android Studio (SDK, NDK, its JDK) and
+`rustup target add aarch64-linux-android x86_64-linux-android`.
+
+```powershell
+.\scripts\build-android.ps1           # signed release APK: arm64 phones + x86_64 emulators
+.\scripts\build-android.ps1 -DebugApk # debug APK for the emulator (WebView debugging on)
+# output: app\src-tauri\gen\android\app\build\outputs\apk\universal\<release|debug>\app-universal-<…>.apk
+```
+
+**Signing.** Android only installs signed APKs. Create a keystore once and keep it (and its
+password) safe: losing it means users must uninstall before installing a newer version.
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v `
+  -keystore $HOME\.pdfforge\android.jks -alias pdfforge -keyalg RSA -keysize 2048 -validity 10000
+# a properties file (never commit it):
+#   storeFile=C:/Users/<you>/.pdfforge/android.jks
+#   keyAlias=pdfforge
+#   password=<the password>
+$env:PDFFORGE_ANDROID_KEYSTORE = "$HOME\.pdfforge\android-keystore.properties"
+```
+`build-android.ps1` falls back to `.keys\android-keystore.properties` (git-ignored). On the dev
+machine that holds a **test** key made for side-loading test builds. Use your own key for
+anything you publish; Google Play additionally needs an AAB (`pnpm tauri android build --aab`)
+and a Play Console account.
+
+**Installing a test APK.** Copy the APK to the phone and open it (allow "Install unknown apps"
+for the file manager when asked), or over USB debugging: `adb install -r <apk>`.
+
+**Testing.** `node app/e2e/android-smoke.mjs <e2e inputs> [--apk <debug apk>]` runs on an
+emulator or a USB-debugging phone. It installs the debug APK, attaches to the WebView with
+Playwright's Android driver, runs every phone tool, and saves one result through Android's
+own save screen to confirm it lands in Downloads. The engine's unit tests run with vitest
+(`src/mobile/engine/*.test.ts`).
+
+**iOS.** The mobile code is platform-neutral (TypeScript engine, dialog/fs plugins). On a Mac
+with Xcode and an Apple Developer account: `pnpm tauri ios init`, then `pnpm tauri ios build`.
+This has not been built or tested yet.

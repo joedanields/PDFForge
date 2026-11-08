@@ -3,6 +3,7 @@ import { ERROR_TEXT } from "@/engine/types";
 import { PRESETS } from "@/lib/redactSearch";
 import { CATEGORY_META } from "@/tools/categories";
 import { describeOptions } from "@/tools/options";
+import { mobileTools } from "@/mobile/tools";
 import { TOOLS } from "@/tools/registry";
 import { en, type MessageKey } from "./en";
 import { hi } from "./hi";
@@ -16,9 +17,12 @@ const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1
 /** Every English text the UI passes through tx(). */
 function englishTexts(): Set<string> {
   const out = new Set<string>();
+  const schemas = [...TOOLS.map((t) => t.optionsSchema), ...mobileTools.map((t) => t.schema)];
   for (const tool of TOOLS) {
     [tool.name, tool.description, tool.actionLabel, tool.accepts.label].forEach((s) => out.add(s));
-    for (const f of describeOptions(tool.optionsSchema)) {
+  }
+  for (const schema of schemas) {
+    for (const f of describeOptions(schema)) {
       out.add(f.meta.label);
       if (f.meta.help) out.add(f.meta.help);
       if (f.meta.placeholder) out.add(f.meta.placeholder);

@@ -1,0 +1,9 @@
+/src/main/**/generated
+/src/main/jniLibs/**/*.so
+/src/main/assets/tauri.conf.json
+/tauri.build.gradle.kts
+/proguard-tauri.pro
+/tauri.properties# Desktop resources copied by an earlier build (Android bundles none, tauri.android.conf.json)
+/src/main/assets/engine
+/src/main/assets/licenses
+/src/main/assets/THIRD_PARTY_NOTICES.txt

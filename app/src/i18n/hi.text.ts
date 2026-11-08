@@ -478,4 +478,13 @@ export const hiText: Readonly<Record<string, string>> = {
     "पेज और उसकी छवियाँ और स्टाइल शीट डाउनलोड होती हैं। स्क्रिप्ट कभी नहीं चलतीं।",
   "https://example.com/article": "https://example.com/article",
   "Enter a web address.": "एक वेब पता डालें।",
+  "Sign on": "हस्ताक्षर कहाँ",
+  "Last page": "अंतिम पृष्ठ",
+  "First page": "पहला पृष्ठ",
+  Password: "पासवर्ड",
+  "The password that opens the PDF.": "वह पासवर्ड जो PDF खोलता है।",
+  "Type pages like 1-3, 5. Leave empty for every page.":
+    "1-3, 5 जैसे पृष्ठ टाइप करें। हर पृष्ठ के लिए खाली छोड़ें।",
+  "Type pages like 2, 5-7.": "2, 5-7 जैसे पृष्ठ टाइप करें।",
+  "Type pages like 1-3, 8.": "1-3, 8 जैसे पृष्ठ टाइप करें।",
 };

@@ -483,4 +483,13 @@ export const taText: Readonly<Record<string, string>> = {
     "பக்கமும் அதன் படங்கள், பாணித் தாள்களும் பதிவிறக்கப்படும். ஸ்கிரிப்ட்கள் ஒருபோதும் இயங்காது.",
   "https://example.com/article": "https://example.com/article",
   "Enter a web address.": "ஒரு வலை முகவரியை உள்ளிடுங்கள்.",
+  "Sign on": "கையொப்பமிட வேண்டிய இடம்",
+  "Last page": "கடைசிப் பக்கம்",
+  "First page": "முதல் பக்கம்",
+  Password: "கடவுச்சொல்",
+  "The password that opens the PDF.": "PDF ஐத் திறக்கும் கடவுச்சொல்.",
+  "Type pages like 1-3, 5. Leave empty for every page.":
+    "1-3, 5 போன்ற பக்கங்களைத் தட்டச்சு செய்யுங்கள். எல்லாப் பக்கங்களுக்கும் காலியாக விடுங்கள்.",
+  "Type pages like 2, 5-7.": "2, 5-7 போன்ற பக்கங்களைத் தட்டச்சு செய்யுங்கள்.",
+  "Type pages like 1-3, 8.": "1-3, 8 போன்ற பக்கங்களைத் தட்டச்சு செய்யுங்கள்.",
 };

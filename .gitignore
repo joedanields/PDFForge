@@ -10,7 +10,8 @@ app/coverage/
 
 # Rust / Tauri
 app/src-tauri/target/
-app/src-tauri/gen/
+# Tauri-generated schemas; gen/android is source (its own .gitignore drops build output)
+app/src-tauri/gen/schemas/
 # Frozen engine copied in by scripts/build-engine.ps1
 app/src-tauri/resources/engine/*
 !app/src-tauri/resources/engine/.gitkeep

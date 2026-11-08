@@ -379,4 +379,23 @@ export const hi: Record<MessageKey, string> = {
   "components.confirmBody":
     "PDFForge {file} ({size}) डाउनलोड करेगा और इंस्टॉल करने से पहले इसे इस संस्करण में बने फ़िंगरप्रिंट से जाँचेगा। आपके कंप्यूटर से कुछ नहीं भेजा जाता। केवल यह डाउनलोड, अपडेट और वेब पेज से PDF इंटरनेट का उपयोग करते हैं।",
   "components.confirm": "डाउनलोड करें",
+  "mobile.headline": "हर PDF काम, आपके फ़ोन पर ही",
+  "mobile.offline": "सब कुछ इसी फ़ोन पर चलता है। कुछ भी अपलोड नहीं होता।",
+  "mobile.desktopOnly":
+    "Office और वेब पेज रूपांतरण, OCR, संपादन, छिपाना, तुलना, फ़ॉर्म, वर्कफ़्लो और बैच मोड Windows के लिए PDFForge ऐप में हैं।",
+  "mobile.chooseFile": "एक फ़ाइल चुनें",
+  "mobile.chooseFiles": "फ़ाइलें चुनें",
+  "mobile.addMore": "और जोड़ें",
+  "mobile.save": "सहेजें",
+  "mobile.saved": "सहेजा गया",
+  "mobile.view": "देखें",
+  "mobile.passwordFor": "{name} पासवर्ड से सुरक्षित है। इसका पासवर्ड डालें:",
+  "mobile.signHere": "अपनी उँगली से यहाँ हस्ताक्षर करें",
+  "mobile.signFirst": "पहले अपना हस्ताक्षर बनाएँ।",
+  "mobile.keptOriginal":
+    "यह फ़ाइल पहले से अच्छी तरह संकुचित है: इसे फिर से संकुचित करने से यह छोटी नहीं होगी, इसलिए कोई नई फ़ाइल नहीं बनी।",
+  "mobile.unknownTool": "यह टूल मोबाइल ऐप में नहीं है।",
+  "mobile.nothingToView": "दिखाने के लिए कुछ नहीं।",
+  "mobile.licences":
+    "ओपन-सोर्स घटकों (pdf-lib, pdf.js, React, Tauri आदि) से बना; उनके लाइसेंस Windows डाउनलोड की THIRD_PARTY_NOTICES.txt में हैं।",
 };

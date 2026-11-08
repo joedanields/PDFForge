@@ -1,10 +1,12 @@
 # Progress log
 
-> Autonomous runs 2026-10-18 → 2026-10-19 (Phases 1–3), 2026-10-19 → 2026-10-20 (review follow-ups + Phase 4) and 2026-11-08 (Lite installer, the last Phase 4 item).
+> Autonomous runs 2026-10-18 → 2026-10-19 (Phases 1–3), 2026-10-19 → 2026-10-20 (review follow-ups + Phase 4) and 2026-11-08 (Lite installer, the last Phase 4 item, then the Android app).
 
 ## Summary for the owner (latest runs 2026-10-19 → 2026-11-08)
 
 **Done: every item of the review list, and Phase 4 is complete** (the Lite installer was its last open item). 32 product tools are available, and no tile says "Coming soon"; only the three opt-in Intelligence tools (v2) remain unbuilt.
+
+**New: Android app (Phase 5.1, D-047).** You chose "Android now, iOS later", the core PDF tools and a test APK. `dist\PDFForge-0.1.0-android.apk` is **13.3 MB**, signed with a test key, and runs on Android 7 and later. It has 13 tools: Merge, Split, Remove/Extract Pages, Rotate, Compress, Image → PDF, PDF → Image, Page Numbers, Watermark, Sign, Protect (AES-256) and Unlock. Everything runs on the phone and nothing is uploaded. Results are saved through Android's own Save screen, and the app has a built-in viewer and Tamil/Hindi. Office conversions, OCR, editing, redaction and the other heavy tools stay on the PC. Build it with `.\scripts\build-android.ps1` (see [06 §9](06_BUILD_AND_PACKAGING.md)).
 
 - **Licensing compliance** — The installer ships a `licenses\` folder: JBIG-KIT 2.1 and GNU libiconv 1.17 source (upstream tarballs + MSYS2 recipe + SHA256SUMS) and a 3-year written offer covering every GPL/LGPL/MPL component. `THIRD_PARTY_NOTICES.txt` is regenerated from the real dependency tree (now including pyHanko, the updater and winreg). Settings → About → *Third-party licences* / *Licences and source code* (D-035).
 - **Redaction UX** — The Result screen explains that redacted pages became images. "Run OCR on non-redacted areas" is on by default; when it was off, a button restores searchable text afterwards (D-036).
@@ -26,6 +28,7 @@
 3. Code signing: the build is unsigned; set `PDFFORGE_SIGN_THUMBPRINT` (06 §5).
 4. Lite edition: publish the two component zips from `dist\components` with every Lite release. Set `$env:PDFFORGE_COMPONENTS_URL` at build time if the app should offer downloads; without it, users install the zip from a file (06 §4, D-046).
 5. Have a native speaker review the Tamil and Hindi texts. Messages from the PDF engine and the numeric result summaries are still in English (D-042).
+6. Android: the APK is signed with a **test** key (`.keys/android-test.jks`), which is fine for sideloading. For the Play Store, create your own upload key and point `PDFFORGE_ANDROID_KEYSTORE` at it. Keep that key out of the repo, because losing it means you can never update the app. iOS needs a Mac with Xcode and an Apple developer account (D-047).
 
 **Known limits / not done:**
 - Explorer starts one process per selected file, so "Merge with PDFForge" from Explorer works for up to 15 files. For more, use batch mode or "Add a folder" (D-040).
@@ -33,7 +36,7 @@
 - Flattening forms supports Latin text only (D-039).
 - Component packs are tied to one release: a Lite update needs the matching new packs (old ones are refused by hash).
 - PDF/A-1b is still not offered (D-024).
-- `vendor/_exp` (~2 GB) holds old LibreOffice trim experiments. It is git-ignored, not shipped, and safe to delete.
+- The phone app's summaries are in English, like the desktop engine's messages. Phone Compress only recompresses JPEG pictures (others are kept), so it shrinks scans and photos best (D-047).
 
 **Decisions** — every entry in [DECISIONS.md](DECISIONS.md) (question → see the file for the choice and reason):
 
@@ -83,8 +86,9 @@
   - **D-044** — Auto-update (02 §J "opt-in", follow-up to D-034)
   - **D-045** — Reducing the 184.6 MB installer without breaking anything
   - **D-046** — Lite installer with on-demand components (roadmap Phase 4, 05 "Lite installer … with on-demand component download")
+  - **D-047** — Mobile app: Android now, iOS later; core PDF tools; a test APK installed directly
 
-Most important for you: **D-035** (source offer, contact address needed), **D-043** (the one online feature), **D-044** (updater: what you must provide), **D-045** (what was trimmed), **D-046** (Lite edition and its component packs), **D-042** (translation scope), **D-010** (commit authorship pattern).
+Most important for you: **D-035** (source offer, contact address needed), **D-043** (the one online feature), **D-044** (updater: what you must provide), **D-045** (what was trimmed), **D-046** (Lite edition and its component packs), **D-047** (Android app and its test key), **D-042** (translation scope), **D-010** (commit authorship pattern).
 
 **Installers** (in `app\src-tauri\target\release\bundle\nsis\`, unsigned; set `PDFFORGE_SIGN_THUMBPRINT` to sign):
 - `PDFForge_0.1.0_x64-setup.exe` (full) — **167.6 MB (159.8 MiB)**, was 184.6 MB. It includes LibreOffice, Tesseract and the `licenses\` folder.
@@ -109,9 +113,13 @@ cd app; node e2e/release-smoke.mjs $env:TEMP\pdfforge-e2e      # Echo + 34 tool 
 node e2e/release-smoke.mjs $env:TEMP\pdfforge-e2e --components ..\dist\components   # installs both packs first
 # or the full UI smoke against the dev app (pnpm tauri dev with the same debug port):
 node e2e/smoke.mjs $env:TEMP\pdfforge-e2e                       # 37 sections
+# Android: signed release APK (or -DebugApk for the emulator smoke), then the phone smoke
+.\scripts\build-android.ps1
+.\scripts\build-android.ps1 -DebugApk; node e2e/android-smoke.mjs $env:TEMP\pdfforge-e2e
 ```
 
-Last verified: 2026-11-08. Full gates green (486 pytest, 111 vitest, 40 Rust tests).
+Last verified: 2026-11-08. Full gates green (486 pytest, 123 vitest, 40 Rust tests).
+- **Android:** the debug APK passed the phone smoke on an Android 15 emulator: all tool groups, the viewer, the password prompt, settings, and a real save through Android's Save screen into Downloads. The signed release APK installs and starts; the home screen was checked by screenshot. After the desktop/mobile split the desktop dev app passed the UI smoke (home, merge, protect, unlock, watermark, settings).
 - **Full build:** the release smoke passed for Echo + all 34 tool jobs.
 - **Lite build:** both packs were installed through the app, then Echo + all 34 tool jobs passed.
 - **Dev app:** the full UI smoke passed (37 sections, 176 checks). A Lite UI run also passed: "Needs a component" badge, Run blocked, both components downloaded from a local server, verified and installed, Word → PDF and OCR worked, then both were removed.
@@ -120,8 +128,14 @@ Last verified: 2026-11-08. Full gates green (486 pytest, 111 vitest, 40 Rust tes
 
 ## Now
 
-- **Current phase:** none — Phases 1–4 and the review follow-ups are done; Phase 5 (v2 candidates) is not started
+- **Current phase:** Phase 5 — Android app (5.1) done; iOS waits for a Mac + Apple account
 - **Working on:** Nothing; waiting for the owner (see "Needs you" above)
+
+## Phase 5 — Mobile
+
+| Item | Status | Tests | Commit | Notes |
+|------|--------|-------|--------|-------|
+| 5.1 Android app (core PDF tools, test APK) | done | vitest mobile engine (9) + filters (3) + i18n (+mobile schemas), Rust gates after the desktop/mobile split, `e2e/android-smoke.mjs` on an Android 15 emulator, desktop UI smoke | (this commit) | 13 tools in the WebView with @cantoo/pdf-lib, pdf.js, fflate; system file picker and Save screen; signed universal APK 13.3 MB; D-047 |
 
 ## Phase 4 — Power features + review follow-ups (run 2026-10-19)
 
@@ -210,3 +224,9 @@ Last verified: 2026-11-08. Full gates green (486 pytest, 111 vitest, 40 Rust tes
 - Development-only validator (not shipped, git-ignored): Eclipse Temurin JRE 21.0.12 (zip,
   SHA-256 checked against Adoptium) in `vendor/_tools/jre` and veraPDF 1.30.3 (headless
   installer) in `vendor/_tools/verapdf`. Tests use them when present to validate PDF/A output.
+- Added on 2026-11-08 (Android app, D-047):
+  - npm dependencies **@cantoo/pdf-lib 2.11** and **fflate 0.8** (MIT) and **@tauri-apps/plugin-fs 2.7**; the Rust crate **tauri-plugin-fs 2.7** (MIT/Apache-2.0), built for Android only.
+  - Rust targets for Android (`aarch64`, `armv7`, `i686`, `x86_64-linux-android`) through rustup. The existing Android Studio SDK, NDK 28.2 and its JBR are used for the build.
+  - An emulator image (Android 15 x86_64) and the AVD `pdfforge_test` in `%USERPROFILE%\.android\avd` (~2.6 GB, test only). Gradle filled its usual cache in `%USERPROFILE%\.gradle`.
+  - A test signing key `.keys/android-test.jks` plus `.keys/android-keystore.properties` (git-ignored).
+  - To free disk space, with your approval, these were deleted: `vendor/_exp` (old trim experiments) and the Rust build caches `target/debug` and `target/*-linux-android`. All can be rebuilt; `target/release` was kept.

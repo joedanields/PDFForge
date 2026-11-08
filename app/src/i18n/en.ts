@@ -373,6 +373,25 @@ export const en = {
   "components.confirmBody":
     "PDFForge will download {file} ({size}) and check it against the fingerprint built into this version before installing it. Nothing from your computer is sent. Only this download, updates and Web Page to PDF use the internet.",
   "components.confirm": "Download",
+  "mobile.headline": "Every PDF job, right on your phone",
+  "mobile.offline": "Everything runs on this phone. Nothing is uploaded.",
+  "mobile.desktopOnly":
+    "Office and web page conversions, OCR, editing, redaction, comparing, forms, workflows and batch mode are in the PDFForge app for Windows.",
+  "mobile.chooseFile": "Choose a file",
+  "mobile.chooseFiles": "Choose files",
+  "mobile.addMore": "Add more",
+  "mobile.save": "Save",
+  "mobile.saved": "Saved",
+  "mobile.view": "View",
+  "mobile.passwordFor": "{name} is password protected. Enter its password:",
+  "mobile.signHere": "Sign here with your finger",
+  "mobile.signFirst": "Draw your signature first.",
+  "mobile.keptOriginal":
+    "This file is already well optimised: compressing it would not make it smaller, so no new file was made.",
+  "mobile.unknownTool": "This tool is not in the mobile app.",
+  "mobile.nothingToView": "Nothing to show.",
+  "mobile.licences":
+    "Built with open-source components (pdf-lib, pdf.js, React, Tauri and others); their licences are listed in THIRD_PARTY_NOTICES.txt of the Windows download.",
 } as const;
 
 export type MessageKey = keyof typeof en;
