@@ -104,6 +104,21 @@ ocrmypdf, pyhanko, camelot-py (optional)
 `tauri.conf.json` matches `Cargo.toml`, `package.json` and `engine/protocol.py`
 (`-SkipEngine` reuses an already staged engine).
 
+### Lite installer (D-046)
+`.\scripts\build-all.ps1 -Lite` builds `PDFForge_x.y.z_x64-lite-setup.exe` **without** LibreOffice and Tesseract, and writes their component packs to `dist\components\` (`scripts\pack-components.ps1`):
+
+| File | Contents |
+|------|----------|
+| `PDFForge-libreoffice-<ver>.zip` | `vendor\libreoffice` + `licenses\` (notices, written offer) |
+| `PDFForge-tesseract-<ver>.zip` | `vendor\tesseract` + `licenses\` incl. the JBIG-KIT/libiconv source (GPL/LGPL obligations travel with the binaries) |
+| `components.json` | name, version, file, **SHA-256** and size of each pack, plus the download address. It is bundled into the Lite installer, so the app accepts exactly these packs. |
+
+Users add a component once in **Settings → Components**, or from the notice on a tool that needs it:
+- **Install from file…** works offline: hand out the zip on a share or USB stick.
+- **Download** appears only when the build has an address. Set it per build with `$env:PDFFORGE_COMPONENTS_URL` (e.g. `https://github.com/<owner>/<repo>/releases/download/v<version>`), then publish both zips at `<address>/<file>`. The download is user-initiated, confirmed, and checked against the pinned SHA-256 before anything is unpacked.
+
+Packs are unpacked into `%LOCALAPPDATA%\PDFForge\components\<name>` (no admin). The engine looks there when no bundled copy exists, and the uninstaller removes the folder. Packs are tied to one release (their hashes are in that release's `components.json`), so publish new packs with every Lite release.
+
 ## 5. Code signing
 - Obtain an OV/EV code-signing certificate (or Azure Trusted Signing) — unsigned installers trigger SmartScreen warnings.
 - Sign `engine.exe`, the app exe, and the installer (`signtool sign /fd sha256 /tr <timestamp-url> /td sha256 ...`). Tauri can sign automatically via `bundle.windows.certificateThumbprint` or a custom `signCommand`.

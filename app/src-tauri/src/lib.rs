@@ -1,4 +1,5 @@
 mod commands;
+pub mod components;
 pub mod contextmenu;
 pub mod db;
 pub mod engine;
@@ -188,6 +189,10 @@ pub fn run() {
             signatures::clear_signatures,
             workflows::list_workflows,
             updater::updater_status,
+            components::components_status,
+            components::install_component_file,
+            components::download_component,
+            components::remove_component,
             updater::check_for_update,
             updater::install_update,
             workflows::save_workflow,

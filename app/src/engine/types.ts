@@ -102,6 +102,24 @@ export interface OpenRequest {
 /** Explorer right-click entries (src-tauri/src/contextmenu.rs). */
 export type ContextMenuState = "off" | "on" | "elsewhere";
 
+/** Lite installer add-ons (src-tauri/src/components.rs, D-046). */
+export type ComponentName = "libreoffice" | "tesseract";
+
+export interface ComponentStatus {
+  name: ComponentName;
+  state: "bundled" | "installed" | "missing";
+  version: string | null;
+  downloadBytes: number | null;
+  downloadable: boolean;
+  packFile: string | null;
+}
+
+export interface ComponentProgress {
+  name: ComponentName;
+  received: number;
+  total: number | null;
+}
+
 export interface UpdaterStatus {
   configured: boolean;
   currentVersion: string;

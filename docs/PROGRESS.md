@@ -1,10 +1,10 @@
 # Progress log
 
-> Autonomous runs 2026-10-18 → 2026-10-19 (Phases 1–3) and 2026-10-19 → 2026-10-20 (review follow-ups + Phase 4).
+> Autonomous runs 2026-10-18 → 2026-10-19 (Phases 1–3), 2026-10-19 → 2026-10-20 (review follow-ups + Phase 4) and 2026-11-08 (Lite installer, the last Phase 4 item).
 
-## Summary for the owner (latest run 2026-10-19 → 2026-10-20)
+## Summary for the owner (latest runs 2026-10-19 → 2026-11-08)
 
-**Done: every item of the review list.** 32 product tools are available, and no tile says "Coming soon"; only the three opt-in Intelligence tools (v2) remain unbuilt.
+**Done: every item of the review list, and Phase 4 is complete** (the Lite installer was its last open item). 32 product tools are available, and no tile says "Coming soon"; only the three opt-in Intelligence tools (v2) remain unbuilt.
 
 - **Licensing compliance** — The installer ships a `licenses\` folder: JBIG-KIT 2.1 and GNU libiconv 1.17 source (upstream tarballs + MSYS2 recipe + SHA256SUMS) and a 3-year written offer covering every GPL/LGPL/MPL component. `THIRD_PARTY_NOTICES.txt` is regenerated from the real dependency tree (now including pyHanko, the updater and winreg). Settings → About → *Third-party licences* / *Licences and source code* (D-035).
 - **Redaction UX** — The Result screen explains that redacted pages became images. "Run OCR on non-redacted areas" is on by default; when it was off, a button restores searchable text afterwards (D-036).
@@ -17,19 +17,21 @@
   - Tamil and Hindi UI (D-042).
 - **Web Page to PDF** — HTML from a URL. This is the only tool that uses the internet: it has a badge and a banner, and asks for confirmation the first time (D-043).
 - **Auto-update** — The Tauri updater is fully wired but off: the build has no endpoint and the start-up check is opt-in. What you provide and the exact commands are in [06 §6](06_BUILD_AND_PACKAGING.md#6-auto-update). A dev key pair is in the git-ignored `.keys/` folder; the private key is not committed (D-044).
+- **Lite installer** — `build-all.ps1 -Lite` produces a **42.6 MB** installer without LibreOffice and Tesseract, plus two component packs (LibreOffice 164.2 MB, Tesseract 23.8 MB) whose SHA-256 the Lite build pins. Users add a component once from Settings → Components, or from the notice on a tool that needs it: from the file (offline), or as a confirmed download when you set a download address. Tools show "Needs a component" until then. PDF/A no longer depends on LibreOffice's fonts (D-046).
 - **Installer size** — **184.6 MB → 167.5 MB** (176.1 → 159.7 MiB), even with the new features. Three changes did it: debug info stripped from `libtesseract-5.dll` (97 MB → 4 MB), LibreOffice's Libertine G fonts dropped, and a 64 MB LZMA dictionary. I also fixed a LibreOffice profile-cache bug that showed up after updates (D-045).
 
 **Needs you before distributing** (nothing was blocked; these are owner decisions):
 1. `licenses/WRITTEN_OFFER.txt` contains `<CONTACT ADDRESS …>`: put a real postal or e-mail address there (09 §4).
 2. Updates: create your own release key pair, replace `plugins.updater.pubkey`, and set the endpoint (06 §6). Until then builds never look for updates.
 3. Code signing: the build is unsigned; set `PDFFORGE_SIGN_THUMBPRINT` (06 §5).
-4. Have a native speaker review the Tamil and Hindi texts. Messages from the PDF engine and the numeric result summaries are still in English (D-042).
+4. Lite edition: publish the two component zips from `dist\components` with every Lite release. Set `$env:PDFFORGE_COMPONENTS_URL` at build time if the app should offer downloads; without it, users install the zip from a file (06 §4, D-046).
+5. Have a native speaker review the Tamil and Hindi texts. Messages from the PDF engine and the numeric result summaries are still in English (D-042).
 
 **Known limits / not done:**
 - Explorer starts one process per selected file, so "Merge with PDFForge" from Explorer works for up to 15 files. For more, use batch mode or "Add a folder" (D-040).
 - On Windows 11 the menu entries sit under "Show more options".
 - Flattening forms supports Latin text only (D-039).
-- The Lite installer with on-demand components (roadmap Phase 4, not in this task list) is not built; D-045 estimates ~70 MB for it.
+- Component packs are tied to one release: a Lite update needs the matching new packs (old ones are refused by hash).
 - PDF/A-1b is still not offered (D-024).
 - `vendor/_exp` (~2 GB) holds old LibreOffice trim experiments. It is git-ignored, not shipped, and safe to delete.
 
@@ -80,16 +82,21 @@
   - **D-043** — HTML → PDF from a URL (02 C5 "URL*: the only feature that may use the network; clearly labeled and user-initiated")
   - **D-044** — Auto-update (02 §J "opt-in", follow-up to D-034)
   - **D-045** — Reducing the 184.6 MB installer without breaking anything
+  - **D-046** — Lite installer with on-demand components (roadmap Phase 4, 05 "Lite installer … with on-demand component download")
 
-Most important for you: **D-035** (source offer, contact address needed), **D-043** (the one online feature), **D-044** (updater: what you must provide), **D-045** (what was trimmed), **D-042** (translation scope), **D-010** (commit authorship pattern).
+Most important for you: **D-035** (source offer, contact address needed), **D-043** (the one online feature), **D-044** (updater: what you must provide), **D-045** (what was trimmed), **D-046** (Lite edition and its component packs), **D-042** (translation scope), **D-010** (commit authorship pattern).
 
-**Installer**: `app\src-tauri\target\release\bundle\nsis\PDFForge_0.1.0_x64-setup.exe` — **167.5 MB (159.7 MiB)**, was 184.6 MB. It includes LibreOffice, Tesseract and the `licenses\` folder. The build is unsigned; set `PDFFORGE_SIGN_THUMBPRINT` to sign.
+**Installers** (in `app\src-tauri\target\release\bundle\nsis\`, unsigned; set `PDFFORGE_SIGN_THUMBPRINT` to sign):
+- `PDFForge_0.1.0_x64-setup.exe` (full) — **167.6 MB (159.8 MiB)**, was 184.6 MB. It includes LibreOffice, Tesseract and the `licenses\` folder.
+- `PDFForge_0.1.0_x64-lite-setup.exe` (Lite) — **42.6 MB (40.6 MiB)**, with the packs in `dist\components\`: `PDFForge-libreoffice-26.2.6.zip` 164.2 MB, `PDFForge-tesseract-5.4.0.20240606.zip` 23.8 MB, and `components.json`.
 
 **Run and test the latest build** (PowerShell, repository root):
 
 ```powershell
 # full rebuild from scratch (vendor download/verify/trim incl. source archives, engine freeze, installer)
 .\scripts\build-all.ps1
+# Lite installer + component packs in dist\components (add -SkipEngine to reuse the engine)
+.\scripts\build-all.ps1 -Lite
 # all quality gates (engine lint/types/tests, UI lint/types/tests, Rust fmt/clippy/tests)
 bash scripts/check.sh
 # smoke-test the built app: start it with a debug port, then drive it
@@ -97,16 +104,23 @@ cd engine; uv run python -m tests.make_e2e_inputs $env:TEMP\pdfforge-e2e; cd ..
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222"
 Start-Process .\app\src-tauri\target\release\pdfforge.exe
 cd app; node e2e/release-smoke.mjs $env:TEMP\pdfforge-e2e      # Echo + 34 tool jobs
+# Lite check with the same exe: start it with an empty vendor and a scratch components folder
+#   $env:PDFFORGE_VENDOR_DIR="$env:TEMP\lite-vendor"; $env:PDFFORGE_COMPONENTS_DIR="$env:TEMP\lite-components"
+node e2e/release-smoke.mjs $env:TEMP\pdfforge-e2e --components ..\dist\components   # installs both packs first
 # or the full UI smoke against the dev app (pnpm tauri dev with the same debug port):
 node e2e/smoke.mjs $env:TEMP\pdfforge-e2e                       # 37 sections
 ```
 
-Last verified: 2026-10-20. Full gates green (483 pytest, 110 vitest, 37 Rust tests). The release smoke in the final built exe passed for Echo + all 34 tool jobs, including fill-forms, workflow, certificate signing and Web Page to PDF. The full UI smoke passed: 37 sections, 176 checks. The updater check was also verified against a local signed test endpoint.
+Last verified: 2026-11-08. Full gates green (486 pytest, 111 vitest, 40 Rust tests).
+- **Full build:** the release smoke passed for Echo + all 34 tool jobs.
+- **Lite build:** both packs were installed through the app, then Echo + all 34 tool jobs passed.
+- **Dev app:** the full UI smoke passed (37 sections, 176 checks). A Lite UI run also passed: "Needs a component" badge, Run blocked, both components downloaded from a local server, verified and installed, Word → PDF and OCR worked, then both were removed.
+- **Updater:** the check was verified earlier against a local signed test endpoint.
 
 
 ## Now
 
-- **Current phase:** none — Phases 1–3, the review follow-ups and the requested Phase 4 items are done
+- **Current phase:** none — Phases 1–4 and the review follow-ups are done; Phase 5 (v2 candidates) is not started
 - **Working on:** Nothing; waiting for the owner (see "Needs you" above)
 
 ## Phase 4 — Power features + review follow-ups (run 2026-10-19)
@@ -124,6 +138,8 @@ Last verified: 2026-10-20. Full gates green (483 pytest, 110 vitest, 37 Rust tes
 | 4.7 HTML → PDF from URL ("Web Page to PDF") | done | test_url_to_pdf (10), vitest registry, smoke `web` | ab9e29c | the only online tool: badge, banner, first-time confirmation; scoped network allowance; D-043 |
 | 4.8 Auto-update (Tauri updater, off by default) | done | Rust updater (2) + settings, smoke `updates` (default and with a signed test endpoint) | 8f43f9d | endpoint + key from config, opt-in start-up check, dev key pair in git-ignored .keys/, owner steps in 06 §6; D-044 |
 | 4.9 Installer size + notices + release smoke | done | test_office (+1), release smoke 35 checks, full UI smoke 37 sections | 943238d | 184.6 MB → 167.5 MB: stripped libtesseract debug info, dropped Libertine G fonts, 64 MB LZMA dictionary; LibreOffice profile template keyed to the install; notices regenerated (pyHanko, updater, winreg); D-045 |
+| 4.10 Phase 4 installer, verification, summary | done | full suite, release smoke, UI smoke | 1d4bf7d | |
+| 4.11 Lite installer with on-demand components | done | Rust components (3), test_vendor (+2), test_pdfa (+1), vitest registry (+1), smoke `lite`, release smoke `--components` | (this commit) | 42.6 MB Lite + LibreOffice/Tesseract packs pinned by SHA-256; install from file or confirmed download; PDF/A fonts in the engine; D-046 |
 
 ## Phase 3 — Editing & security
 
@@ -181,6 +197,7 @@ Last verified: 2026-10-20. Full gates green (483 pytest, 110 vitest, 37 Rust tes
   - Source archives downloaded to `vendor/source-archives` (git-ignored, shipped as
     `licenses/source`).
   - A development updater key pair in `.keys/` (git-ignored).
+- Added on 2026-11-08 (Lite installer): direct Rust dependencies reqwest 0.13, rustls 0.23, sha2 0.10, zip 4 and futures-util 0.3. All were already in the tree through the updater, so nothing new was downloaded. Component packs are written to the git-ignored `dist/components/`.
   - The build now uses GNU `strip` from the existing MinGW toolchain on PATH, with the Rust
     toolchain's `rust-objcopy` as fallback, to strip libtesseract. Nothing new was installed.
 - Testing touched per-user state on the dev machine only through the app itself: the dev

@@ -143,6 +143,22 @@ describe("merge entry (A1)", () => {
   });
 });
 
+describe("Lite add-on components (D-046)", () => {
+  it("marks exactly the LibreOffice and Tesseract tools", () => {
+    const needs = Object.fromEntries(
+      TOOLS.filter((t) => t.needs).map((t) => [t.id, t.needs] as const),
+    );
+    expect(needs).toEqual({
+      "word-to-pdf": "libreoffice",
+      "powerpoint-to-pdf": "libreoffice",
+      "excel-to-pdf": "libreoffice",
+      "html-to-pdf": "libreoffice",
+      "url-to-pdf": "libreoffice",
+      ocr: "tesseract",
+    });
+  });
+});
+
 describe("visibility", () => {
   it("hides dev-only and Intelligence tools by default", () => {
     const visible = visibleTools({ dev: false, intelligence: false });

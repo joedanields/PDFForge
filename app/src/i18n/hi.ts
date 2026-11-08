@@ -35,7 +35,7 @@ export const hi: Record<MessageKey, string> = {
   "online.cancel": "रद्द करें",
   "online.remember": "फिर से न पूछें",
   "settings.onlineNote":
-    "केवल “वेब पेज से PDF” इंटरनेट से जुड़ता है, और वह भी तभी जब आप उसे चलाते हैं।",
+    "PDFForge तभी ऑनलाइन जाता है जब आप कहें: वेब पेज से PDF, घटक डाउनलोड, या अपडेट जाँच (अगर चालू हो)।",
   "settings.onlineReset": "ऑनलाइन जाने से पहले फिर से पूछें",
   "settings.onlineResetDone": "ऑनलाइन जाने से पहले PDFForge पूछेगा।",
   "tool.change": "बदलें…",
@@ -354,4 +354,29 @@ export const hi: Record<MessageKey, string> = {
   "updates.installing": "डाउनलोड और इंस्टॉल हो रहा है… PDFForge फिर से शुरू होगा।",
   "updates.banner": "PDFForge {version} उपलब्ध है।",
   "updates.later": "बाद में",
+  "components.title": "घटक",
+  "components.intro":
+    "यह Lite संस्करण है: Office रूपांतरण और पाठ पहचान के लिए एक अतिरिक्त घटक चाहिए। इसे घटक फ़ाइल से या डाउनलोड करके एक बार जोड़ें।",
+  "components.libreoffice": "Office दस्तावेज़ (LibreOffice)",
+  "components.libreofficeHelp": "Word, PowerPoint, Excel, HTML और वेब पेज से PDF।",
+  "components.tesseract": "पाठ पहचान (Tesseract OCR)",
+  "components.tesseractHelp": "OCR PDF; छिपाए गए और स्कैन पृष्ठों को खोजने योग्य बनाता है।",
+  "components.bundled": "शामिल",
+  "components.installed": "इंस्टॉल ({version})",
+  "components.missing": "इंस्टॉल नहीं",
+  "components.download": "डाउनलोड करें ({size})",
+  "components.installFile": "फ़ाइल से इंस्टॉल करें…",
+  "components.fileType": "PDFForge घटक",
+  "components.remove": "हटाएँ",
+  "components.downloading": "डाउनलोड हो रहा है… {percent}%",
+  "components.installing": "जाँच और इंस्टॉल हो रहा है…",
+  "components.fileOnly": "घटक फ़ाइल {file} प्रकाशक से लें और यहाँ चुनें।",
+  "components.badge": "घटक चाहिए",
+  "components.needed": "इस टूल को एक घटक चाहिए जो अभी इंस्टॉल नहीं है।",
+  "components.neededLong":
+    "इस टूल को एक घटक चाहिए जो Lite संस्करण में नहीं है। इसे एक बार जोड़ें; यह इंस्टॉल रहता है।",
+  "components.confirmTitle": "{component} डाउनलोड करें?",
+  "components.confirmBody":
+    "PDFForge {file} ({size}) डाउनलोड करेगा और इंस्टॉल करने से पहले इसे इस संस्करण में बने फ़िंगरप्रिंट से जाँचेगा। आपके कंप्यूटर से कुछ नहीं भेजा जाता। केवल यह डाउनलोड, अपडेट और वेब पेज से PDF इंटरनेट का उपयोग करते हैं।",
+  "components.confirm": "डाउनलोड करें",
 };

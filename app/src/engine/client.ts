@@ -6,6 +6,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   AppInfo,
+  ComponentProgress,
+  ComponentStatus,
   ContextMenuState,
   DoneEvent,
   EngineEvent,
@@ -29,6 +31,7 @@ export const EVENTS = {
   recentsChanged: "recents://changed",
   openFiles: "app://open-files",
   updateAvailable: "updater://available",
+  componentProgress: "components://progress",
 } as const;
 
 export function isTauri(): boolean {
@@ -124,6 +127,11 @@ export const api = {
   takeOpenRequests: () => invoke<OpenRequest[]>("take_open_requests"),
   contextMenuState: () => invoke<ContextMenuState>("context_menu_state"),
   updaterStatus: () => invoke<UpdaterStatus>("updater_status"),
+  componentsStatus: () => invoke<ComponentStatus[]>("components_status"),
+  installComponentFile: (path: string) =>
+    invoke<ComponentStatus[]>("install_component_file", { path }),
+  downloadComponent: (name: string) => invoke<ComponentStatus[]>("download_component", { name }),
+  removeComponent: (name: string) => invoke<ComponentStatus[]>("remove_component", { name }),
   checkForUpdate: () => invoke<UpdateInfo | null>("check_for_update"),
   installUpdate: () => invoke<undefined>("install_update"),
   setContextMenu: (enabled: boolean) => invoke<ContextMenuState>("set_context_menu", { enabled }),
@@ -151,6 +159,13 @@ export function onOpenFiles(cb: () => void): Promise<UnlistenFn> {
 /** A background update check (Settings → Updates) found a newer version. */
 export function onUpdateAvailable(cb: (info: UpdateInfo) => void): Promise<UnlistenFn> {
   return listen<UpdateInfo>(EVENTS.updateAvailable, ({ payload }) => {
+    cb(payload);
+  });
+}
+
+/** Download progress of a Lite installer component. */
+export function onComponentProgress(cb: (p: ComponentProgress) => void): Promise<UnlistenFn> {
+  return listen<ComponentProgress>(EVENTS.componentProgress, ({ payload }) => {
     cb(payload);
   });
 }

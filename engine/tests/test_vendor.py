@@ -14,7 +14,14 @@ from protocol import EngineError, ErrorCode
 from tests.helpers import RecordingContext
 from utils import libreoffice, tesseract
 from utils.process import run_helper
-from utils.vendor import require, soffice_path, tesseract_path, vendor_root
+from utils.vendor import (
+    component_dir,
+    components_root,
+    require,
+    soffice_path,
+    tesseract_path,
+    vendor_root,
+)
 
 SLEEPER = [sys.executable, "-c", "import time; time.sleep(30)"]
 
@@ -24,8 +31,28 @@ def test_vendor_root_override_and_dev_default(monkeypatch: pytest.MonkeyPatch) -
     assert vendor_root() == Path(__file__).resolve().parents[2] / "vendor"
     monkeypatch.setenv("PDFFORGE_VENDOR_DIR", "D:/somewhere")
     assert vendor_root() == Path("D:/somewhere")
-    assert soffice_path() == Path("D:/somewhere/libreoffice/program/soffice.com")
-    assert tesseract_path() == Path("D:/somewhere/tesseract/tesseract.exe")
+
+
+def test_bundled_components_win_over_added_ones(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Lite installer (D-046): without a bundled copy, components come from the add-on folder."""
+    vendor = tmp_path / "vendor"
+    added = tmp_path / "added"
+    monkeypatch.setenv("PDFFORGE_VENDOR_DIR", str(vendor))
+    monkeypatch.setenv("PDFFORGE_COMPONENTS_DIR", str(added))
+    assert components_root() == added
+    assert soffice_path() == added / "libreoffice" / "program" / "soffice.com"
+    assert tesseract_path() == added / "tesseract" / "tesseract.exe"
+    (vendor / "libreoffice").mkdir(parents=True)
+    assert soffice_path() == vendor / "libreoffice" / "program" / "soffice.com"
+    assert component_dir("tesseract") == added / "tesseract"
+
+
+def test_components_root_defaults_to_local_app_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("PDFFORGE_COMPONENTS_DIR", raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", "C:/Users/x/AppData/Local")
+    assert components_root() == Path("C:/Users/x/AppData/Local/PDFForge/components")
 
 
 def test_require_reports_missing_component(tmp_path: Path) -> None:
@@ -33,6 +60,7 @@ def test_require_reports_missing_component(tmp_path: Path) -> None:
         require(tmp_path / "nope.exe", "LibreOffice")
     assert err.value.code == ErrorCode.UNSUPPORTED
     assert "LibreOffice" in err.value.message
+    assert "Settings → Components" in err.value.message
 
 
 def test_run_helper_returns_output(ctx: RecordingContext) -> None:

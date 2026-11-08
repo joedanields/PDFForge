@@ -20,6 +20,7 @@ same rules on the result and the UI says it was checked by PDFForge.
 from __future__ import annotations
 
 import re
+import sys
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,7 +42,7 @@ from utils.validation import (
     passwords_map,
     require_str_list,
 )
-from utils.vendor import vendor_root
+from utils.vendor import component_dir
 
 PDFA_MAX = 100
 LEVELS = {"2b": ("2", "B"), "3b": ("3", "B")}
@@ -100,7 +101,11 @@ class Report:
 
 
 def font_dir() -> Path:
-    return vendor_root() / "libreoffice" / "share" / "fonts" / "truetype"
+    """The Liberation fonts: frozen into the engine (engine.spec), else LibreOffice's copy."""
+    frozen = Path(getattr(sys, "_MEIPASS", "")) / "fonts"
+    if getattr(sys, "frozen", False) and frozen.is_dir():
+        return frozen
+    return component_dir("libreoffice") / "share" / "fonts" / "truetype"
 
 
 def srgb_profile() -> bytes:

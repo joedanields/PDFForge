@@ -9,6 +9,11 @@
     3. pnpm install + pnpm tauri build (NSIS)
   Output: app/src-tauri/target/release/bundle/nsis/PDFForge_<version>_x64-setup.exe
 
+  -Lite: builds PDFForge_<version>_x64-lite-setup.exe without LibreOffice and Tesseract, plus
+  their component packs in dist/components (scripts/pack-components.ps1, D-046). Users add the
+  components later from Settings -> Components (a file, or a download from
+  $env:PDFFORGE_COMPONENTS_URL when set).
+
   Code signing: set PDFFORGE_SIGN_THUMBPRINT (SHA-1 thumbprint of a certificate in the
   Windows certificate store) to sign engine.exe, the app exe and the installer.
   Optional PDFFORGE_SIGN_TIMESTAMP_URL (default http://timestamp.digicert.com).
@@ -16,7 +21,8 @@
 #>
 [CmdletBinding()]
 param(
-    [switch]$SkipEngine
+    [switch]$SkipEngine,
+    [switch]$Lite
 )
 
 $ErrorActionPreference = 'Stop'
@@ -88,7 +94,18 @@ try {
             throw "vendor/$component missing: run scripts/fetch-vendor.ps1"
         }
     }
-    $tauriArgs = @('tauri', 'build', '--bundles', 'nsis', '--config', 'src-tauri/tauri.vendor.conf.json')
+    if ($Lite) {
+        # Lite (D-046): no vendor overlay; the pinned component manifest instead.
+        & (Join-Path $PSScriptRoot 'pack-components.ps1')
+        $liteConfig = @{ bundle = @{ resources = @{ '../../dist/components/components.json' = 'components.json' } } }
+        $liteConfigPath = Join-Path $env:TEMP 'pdfforge-lite.conf.json'
+        [IO.File]::WriteAllText($liteConfigPath, ($liteConfig | ConvertTo-Json -Depth 5 -Compress), (New-Object Text.UTF8Encoding $false))
+        $tauriArgs = @('tauri', 'build', '--bundles', 'nsis', '--config', $liteConfigPath)
+        Write-Host '==> Lite build: LibreOffice and Tesseract as add-on components' -ForegroundColor Cyan
+    }
+    else {
+        $tauriArgs = @('tauri', 'build', '--bundles', 'nsis', '--config', 'src-tauri/tauri.vendor.conf.json')
+    }
     # Auto-update (docs/06 §6, D-044): with an updater signing key, also produce the signed
     # update artifacts (installer + .sig); PDFFORGE_UPDATE_ENDPOINT puts the endpoint into this
     # build only. Without them the build has no update endpoint and never looks for updates.
@@ -134,6 +151,15 @@ finally {
 $installer = Get-ChildItem (Join-Path $appDir "src-tauri\target\release\bundle\nsis") -Filter "PDFForge_${version}_x64-setup.exe" |
     Select-Object -First 1
 if (-not $installer) { throw 'Installer not found in target/release/bundle/nsis' }
+if ($Lite) {
+    $litePath = Join-Path $installer.DirectoryName "PDFForge_${version}_x64-lite-setup.exe"
+    Move-Item $installer.FullName $litePath -Force
+    if (Test-Path "$($installer.FullName).sig") { Move-Item "$($installer.FullName).sig" "$litePath.sig" -Force }
+    $installer = Get-Item $litePath
+    Get-ChildItem (Join-Path $root 'dist\components') -Filter '*.zip' | ForEach-Object {
+        Write-Host ("==> Component: {0} ({1:N1} MB)" -f $_.FullName, ($_.Length / 1MB)) -ForegroundColor Green
+    }
+}
 
 Write-Host ''
 Write-Host ("==> Installer: {0} ({1:N1} MB)" -f $installer.FullName, ($installer.Length / 1MB)) -ForegroundColor Green

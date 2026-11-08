@@ -184,3 +184,25 @@ def test_rejects_unknown_level(tmp_path: Path, ctx: RecordingContext) -> None:
     with pytest.raises(EngineError) as err:
         run(ctx, [make_text_pdf(tmp_path / "a.pdf", 1)], options={"level": "1b"})
     assert err.value.code == ErrorCode.INVALID_INPUT
+
+
+@needs_fonts
+def test_frozen_engine_brings_its_own_fonts(
+    tmp_path: Path, ctx: RecordingContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Lite edition (D-046): no LibreOffice anywhere, the fonts frozen into the engine suffice."""
+    import shutil
+    import sys
+
+    bundle = tmp_path / "_internal"
+    (bundle / "fonts").mkdir(parents=True)
+    for font in font_dir().glob("Liberation[SM]*-*.ttf"):
+        shutil.copy(font, bundle / "fonts")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)
+    monkeypatch.setenv("PDFFORGE_VENDOR_DIR", str(tmp_path / "no-vendor"))
+    assert font_dir() == bundle / "fonts"
+    pdf = make_document_pdf(tmp_path / "report.pdf", pages=1)
+    result = run(ctx, [pdf])
+    assert result.stats["fixes"]["fonts_embedded"] == 3
+    assert_pdfa(result.outputs[0], "2")

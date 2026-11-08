@@ -35,7 +35,7 @@ export const ta: Record<MessageKey, string> = {
   "online.cancel": "ரத்துசெய்",
   "online.remember": "மீண்டும் கேட்க வேண்டாம்",
   "settings.onlineNote":
-    "“வலைப்பக்கம் → PDF” மட்டுமே இணையத்துடன் இணைகிறது, அதுவும் நீங்கள் இயக்கும்போது மட்டும்.",
+    "நீங்கள் கேட்கும்போது மட்டுமே PDFForge இணையத்துக்குச் செல்லும்: வலைப்பக்கம் → PDF, கூறு பதிவிறக்கம், அல்லது புதுப்பிப்புச் சரிபார்ப்பு (இயக்கியிருந்தால்).",
   "settings.onlineReset": "இணையத்துக்குச் செல்லும் முன் மீண்டும் கேள்",
   "settings.onlineResetDone": "இணையத்துக்குச் செல்லும் முன் PDFForge கேட்கும்.",
   "tool.change": "மாற்று…",
@@ -363,4 +363,30 @@ export const ta: Record<MessageKey, string> = {
   "updates.installing": "பதிவிறக்கி நிறுவுகிறது… PDFForge மீண்டும் தொடங்கும்.",
   "updates.banner": "PDFForge {version} கிடைக்கிறது.",
   "updates.later": "பின்னர்",
+  "components.title": "கூறுகள்",
+  "components.intro":
+    "இது Lite பதிப்பு: Office மாற்றங்களுக்கும் உரை அறிதலுக்கும் கூடுதல் கூறு தேவை. கூறு கோப்பிலிருந்தோ பதிவிறக்கமாகவோ ஒருமுறை சேர்த்தால் போதும்.",
+  "components.libreoffice": "Office ஆவணங்கள் (LibreOffice)",
+  "components.libreofficeHelp": "Word, PowerPoint, Excel, HTML, வலைப்பக்கங்கள் → PDF.",
+  "components.tesseract": "உரை அறிதல் (Tesseract OCR)",
+  "components.tesseractHelp": "OCR PDF; மறைத்த மற்றும் ஸ்கேன் பக்கங்களைத் தேடக்கூடியதாக்கும்.",
+  "components.bundled": "சேர்க்கப்பட்டது",
+  "components.installed": "நிறுவப்பட்டது ({version})",
+  "components.missing": "நிறுவப்படவில்லை",
+  "components.download": "பதிவிறக்கு ({size})",
+  "components.installFile": "கோப்பிலிருந்து நிறுவு…",
+  "components.fileType": "PDFForge கூறு",
+  "components.remove": "நீக்கு",
+  "components.downloading": "பதிவிறக்குகிறது… {percent}%",
+  "components.installing": "சரிபார்த்து நிறுவுகிறது…",
+  "components.fileOnly":
+    "கூறு கோப்பு {file} ஐ வெளியீட்டாளரிடமிருந்து பெற்று இங்கே தேர்ந்தெடுங்கள்.",
+  "components.badge": "கூறு தேவை",
+  "components.needed": "இந்தக் கருவிக்கு இன்னும் நிறுவப்படாத ஒரு கூறு தேவை.",
+  "components.neededLong":
+    "இந்தக் கருவிக்கு Lite பதிப்பில் இல்லாத ஒரு கூறு தேவை. ஒருமுறை சேர்த்தால் நிறுவப்பட்டே இருக்கும்.",
+  "components.confirmTitle": "{component} ஐப் பதிவிறக்கவா?",
+  "components.confirmBody":
+    "PDFForge {file} ({size}) ஐப் பதிவிறக்கி, நிறுவும் முன் இந்தப் பதிப்பில் உள்ள கைரேகையுடன் சரிபார்க்கும். உங்கள் கணினியிலிருந்து எதுவும் அனுப்பப்படாது. இந்தப் பதிவிறக்கம், புதுப்பிப்புகள், வலைப்பக்கம் → PDF மட்டுமே இணையத்தைப் பயன்படுத்துகின்றன.",
+  "components.confirm": "பதிவிறக்கு",
 };

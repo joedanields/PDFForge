@@ -33,7 +33,7 @@ export const en = {
   "online.cancel": "Cancel",
   "online.remember": "Don't ask again",
   "settings.onlineNote":
-    "Only “Web Page to PDF” connects to the internet, and only when you run it.",
+    "PDFForge only goes online when you ask it to: Web Page to PDF, a component download, or an update check (if turned on).",
   "settings.onlineReset": "Ask before going online again",
   "settings.onlineResetDone": "PDFForge will ask before going online.",
   "tool.change": "Change…",
@@ -348,6 +348,31 @@ export const en = {
   "updates.installing": "Downloading and installing… PDFForge will restart.",
   "updates.banner": "PDFForge {version} is available.",
   "updates.later": "Later",
+  "components.title": "Components",
+  "components.intro":
+    "This is the Lite edition: Office conversions and text recognition need an extra component. Add it once, from the component file or as a download.",
+  "components.libreoffice": "Office documents (LibreOffice)",
+  "components.libreofficeHelp": "Word, PowerPoint, Excel, HTML and web pages to PDF.",
+  "components.tesseract": "Text recognition (Tesseract OCR)",
+  "components.tesseractHelp": "OCR PDF; makes redacted and scanned pages searchable.",
+  "components.bundled": "Included",
+  "components.installed": "Installed ({version})",
+  "components.missing": "Not installed",
+  "components.download": "Download ({size})",
+  "components.installFile": "Install from file…",
+  "components.fileType": "PDFForge component",
+  "components.remove": "Remove",
+  "components.downloading": "Downloading… {percent}%",
+  "components.installing": "Checking and installing…",
+  "components.fileOnly": "Get the component file {file} from the publisher and choose it here.",
+  "components.badge": "Needs a component",
+  "components.needed": "This tool needs a component that is not installed yet.",
+  "components.neededLong":
+    "This tool needs a component that is not part of the Lite edition. Add it once; it stays installed.",
+  "components.confirmTitle": "Download {component}?",
+  "components.confirmBody":
+    "PDFForge will download {file} ({size}) and check it against the fingerprint built into this version before installing it. Nothing from your computer is sent. Only this download, updates and Web Page to PDF use the internet.",
+  "components.confirm": "Download",
 } as const;
 
 export type MessageKey = keyof typeof en;

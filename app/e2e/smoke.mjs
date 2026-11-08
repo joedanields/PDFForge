@@ -8,7 +8,7 @@
 // File-based sections need a dev build (file-injection seam). --echo-only runs just the engine
 // self-test, which also works against the built .exe.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
@@ -119,7 +119,7 @@ async function startOver() {
   await page.getByRole("button", { name: "Start over" }).click();
   await page.getByRole("button", { name: "Select files" }).waitFor();
 }
-const section = (name) => !echoOnly && (!only || only.has(name));
+const section = (name) => !echoOnly && (!only || only.has(name)) && !only?.has("lite");
 
 // ── engine ───────────────────────────────────────────────────────────────────────────────────
 console.log("Engine");
@@ -1196,6 +1196,65 @@ if (section("updates")) {
     await page.getByRole("button", { name: `Install ${expected} and restart` }).waitFor();
     ok(`update ${expected} found and offered (not installed)`);
     await shot("update-found");
+  }
+}
+
+// Lite edition (D-046): only when the app runs without bundled vendor/ — start it with
+//   $env:PDFFORGE_VENDOR_DIR = "<empty dir>"; $env:PDFFORGE_COMPONENTS_DIR = "<scratch dir>"
+//   $env:PDFFORGE_COMPONENTS_URL = "http://127.0.0.1:8766"   (served below from dist/components)
+// and pass --only lite.
+if (only?.has("lite")) {
+  console.log("Lite edition: add-on components");
+  const packs = join(import.meta.dirname, "..", "..", "dist", "components");
+  const server = createServer((req, res) => {
+    const path = join(packs, decodeURIComponent((req.url ?? "/").split("?")[0]));
+    if (!existsSync(path) || !path.endsWith(".zip")) return void res.writeHead(404).end();
+    res.writeHead(200, { "Content-Length": statSync(path).size }).end(readFileSync(path));
+  });
+  await new Promise((resolve) => server.listen(8766, "127.0.0.1", resolve));
+  try {
+    await go("#/");
+    const word = page.locator("a", { hasText: "Word to PDF" });
+    await word.getByText("Needs a component").waitFor();
+    ok("Word to PDF card says it needs a component");
+    await go("#/tool/word-to-pdf");
+    await page.getByText("not part of the Lite edition").waitFor();
+    expect(
+      await page.getByRole("button", { name: "Convert to PDF" }).isDisabled(),
+      "run blocked while the component is missing",
+    );
+    await go("#/settings");
+    for (const name of ["libreoffice", "tesseract"]) {
+      const row = page.getByTestId(`component-${name}`);
+      await row.getByText("Not installed").waitFor();
+      await row.getByRole("button", { name: /^Download/ }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByText(/check it against the fingerprint/).waitFor();
+      await dialog.getByRole("button", { name: "Download", exact: true }).click();
+      await row.getByText(/^Installed \(/).waitFor({ timeout: 300_000 });
+      ok(`${name} downloaded, verified and installed`);
+    }
+    await shot("lite-components");
+    await go("#/tool/word-to-pdf");
+    await addFiles("report.docx");
+    await page.waitForFunction(() => document.querySelectorAll("main ol li").length === 1);
+    const text = await runAndWait("Convert to PDF");
+    expect(text.includes("3 pages"), "Word to PDF works with the added LibreOffice");
+    await go("#/");
+    await go("#/tool/ocr");
+    await addFiles("invoice-scan.pdf");
+    await page.waitForFunction(() => document.querySelectorAll("main ol li").length === 1);
+    await runAndWait("Make searchable");
+    ok("OCR works with the added Tesseract");
+    await go("#/settings");
+    for (const name of ["libreoffice", "tesseract"]) {
+      const row = page.getByTestId(`component-${name}`);
+      await row.getByRole("button", { name: "Remove" }).click();
+      await row.getByText("Not installed").waitFor();
+    }
+    ok("components removed again");
+  } finally {
+    server.close();
   }
 }
 

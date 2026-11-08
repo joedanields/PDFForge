@@ -7,11 +7,22 @@ from pathlib import Path
 
 ENGINE_DIR = Path(SPECPATH)
 
+# PDF -> PDF/A replaces the 12 standard PDF fonts with embedded Liberation fonts (SIL OFL). They
+# travel inside the engine so PDF/A also works in the Lite edition, without LibreOffice (D-046).
+LIBERATION = sorted(
+    (ENGINE_DIR.parent / "vendor" / "libreoffice" / "share" / "fonts" / "truetype").glob(
+        "Liberation[SM]*-*.ttf"
+    )
+)
+LIBERATION = [f for f in LIBERATION if "Narrow" not in f.name]
+if len(LIBERATION) != 12:
+    raise SystemExit("vendor/libreoffice fonts missing: run scripts/fetch-vendor.ps1 first")
+
 a = Analysis(
     [str(ENGINE_DIR / "main.py")],
     pathex=[str(ENGINE_DIR)],
     binaries=[],
-    datas=[],
+    datas=[(str(f), "fonts") for f in LIBERATION],
     # Tools are imported through tools/__init__.py; listed explicitly so a refactor there
     # cannot silently drop one from the frozen build. worker.py is the job-process entry point.
     hiddenimports=[

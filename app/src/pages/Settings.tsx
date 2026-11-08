@@ -1,6 +1,7 @@
 import { FlaskConical, FolderOpen, ScrollText } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { ComponentRow } from "@/components/ComponentRow";
 import { ContextMenuSetting } from "@/components/ContextMenuSetting";
 import { OcrLanguagesSettings } from "@/components/OcrLanguagesSettings";
 import { OutputFolderPicker } from "@/components/OutputFolderPicker";
@@ -40,6 +41,7 @@ export function SettingsPage() {
   const refreshRecents = useAppStore((s) => s.refreshRecents);
   const engine = useAppStore((s) => s.engine);
   const appInfo = useAppStore((s) => s.appInfo);
+  const components = useAppStore((s) => s.components);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
   const save = (patch: Parameters<typeof saveSettings>[0]) => {
@@ -151,6 +153,15 @@ export function SettingsPage() {
           )}
         </div>
       </Section>
+
+      {components && components.some((c) => c.state !== "bundled") && (
+        <Section title={t("components.title")}>
+          <p className="text-sm text-text-muted">{t("components.intro")}</p>
+          {components.map((c) => (
+            <ComponentRow key={c.name} status={c} />
+          ))}
+        </Section>
+      )}
 
       <Section title={t("updates.title")}>
         <UpdateSettings />

@@ -103,6 +103,8 @@ export interface ToolDef {
   /** The only kind of tool that goes online: badge, banner and a first-time confirmation
    * (D-043). */
   usesInternet?: boolean;
+  /** Add-on component the tool runs on; missing in a Lite install until added (D-046). */
+  needs?: "libreoffice" | "tesseract";
   /** Tool without input files that still saves a file (shows the output folder). */
   outputFolder?: boolean;
   /** Single-file tool that can run on many files one by one (batch mode, docs/02 §H). */
@@ -1079,6 +1081,7 @@ export const TOOLS: readonly ToolDef[] = [
   },
   {
     id: "ocr",
+    needs: "tesseract",
     ref: "B3",
     name: "OCR PDF",
     description: "Make scanned documents searchable and selectable.",
@@ -1142,6 +1145,7 @@ export const TOOLS: readonly ToolDef[] = [
   },
   {
     id: "word-to-pdf",
+    needs: "libreoffice",
     ref: "C2",
     name: "Word to PDF",
     description: "Convert DOC, DOCX, ODT and RTF documents — no Office needed.",
@@ -1168,6 +1172,7 @@ export const TOOLS: readonly ToolDef[] = [
   },
   {
     id: "powerpoint-to-pdf",
+    needs: "libreoffice",
     ref: "C3",
     name: "PowerPoint to PDF",
     description: "Convert PPT, PPTX and ODP slide decks, optionally with notes.",
@@ -1189,6 +1194,7 @@ export const TOOLS: readonly ToolDef[] = [
   },
   {
     id: "excel-to-pdf",
+    needs: "libreoffice",
     ref: "C4",
     name: "Excel to PDF",
     description: "Convert XLS, XLSX, ODS and CSV spreadsheets to printable pages.",
@@ -1215,6 +1221,7 @@ export const TOOLS: readonly ToolDef[] = [
   },
   {
     id: "html-to-pdf",
+    needs: "libreoffice",
     batch: true,
     ref: "C5",
     name: "HTML to PDF",
@@ -1243,6 +1250,7 @@ export const TOOLS: readonly ToolDef[] = [
   },
   {
     id: "url-to-pdf",
+    needs: "libreoffice",
     ref: "C5",
     name: "Web Page to PDF",
     description: "Save a page from the internet as a PDF. The only tool that goes online.",

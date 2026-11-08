@@ -5,6 +5,8 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { BatchView } from "@/components/BatchView";
 import { DropZone } from "@/components/DropZone";
 import { FileList } from "@/components/FileList";
+import { ComponentRow } from "@/components/ComponentRow";
+import { useComponentReady } from "@/lib/components";
 import { OnlineConfirm } from "@/components/OnlineConfirm";
 import { OptionsForm } from "@/components/OptionsForm";
 import { OutputFolderPicker } from "@/components/OutputFolderPicker";
@@ -128,6 +130,10 @@ interface Notice {
 
 function ToolRunner({ tool }: { tool: ToolDef }) {
   const settings = useAppStore((s) => s.settings);
+  const componentReady = useComponentReady(tool.needs);
+  const neededComponent = useAppStore((s) =>
+    tool.needs ? s.components?.find((c) => c.name === tool.needs) : undefined,
+  );
   const [files, setFiles] = useState<InputFile[]>([]);
   const [options, setOptions] = useState(() => defaultOptions(tool.optionsSchema));
   const [outputDir, setOutputDir] = useState<string | null>(null);
@@ -391,6 +397,7 @@ function ToolRunner({ tool }: { tool: ToolDef }) {
     blocker = t("organize.empty");
   }
   const loading = files.some((f) => f.status === "loading");
+  if (!componentReady) blocker = t("components.needed");
   const canRun = editing && parsed.success && !blocker && !loading;
 
   // ── run ────────────────────────────────────────────────────────────────────────────────
@@ -785,6 +792,12 @@ function ToolRunner({ tool }: { tool: ToolDef }) {
                   )}
               </>
             )}
+          {!componentReady && neededComponent && (
+            <div className="space-y-3 rounded-card border border-warning/40 bg-warning/5 p-5">
+              <p className="text-sm">{t("components.neededLong")}</p>
+              <ComponentRow status={neededComponent} compact />
+            </div>
+          )}
           {tool.usesInternet && (
             <p className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
               <Globe className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />

@@ -36,3 +36,6 @@ Thumbs.db
 
 # Updater signing keys (docs/06 §6): never commit the private key
 .keys/
+
+# Lite installer component packs (scripts/pack-components.ps1)
+/dist/

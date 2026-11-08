@@ -1,6 +1,12 @@
 import { create } from "zustand";
 import { api, isTauri, onEngineStatus, onRecentsChanged } from "@/engine/client";
-import type { AppInfo, EngineStatus, RecentOutput, Settings } from "@/engine/types";
+import type {
+  AppInfo,
+  ComponentStatus,
+  EngineStatus,
+  RecentOutput,
+  Settings,
+} from "@/engine/types";
 import { applyTheme } from "./theme";
 
 interface AppStore {
@@ -10,6 +16,9 @@ interface AppStore {
   appInfo: AppInfo | null;
   /** Off by default (docs/02 §I); there is no setting to enable it in v1. */
   intelligenceEnabled: boolean;
+  /** LibreOffice / Tesseract: bundled, added later or missing (Lite installer, D-046). */
+  components: ComponentStatus[] | null;
+  setComponents: (components: ComponentStatus[]) => void;
   /** Files handed to a tool from outside (Explorer "Merge with PDFForge"), by tool id. */
   incoming: Record<string, string[]>;
   queueIncoming: (tool: string, files: string[]) => void;
@@ -34,6 +43,11 @@ export const useAppStore = create<AppStore>((set, get) => ({
   appInfo: null,
   intelligenceEnabled: false,
   incoming: {},
+  components: null,
+
+  setComponents(components) {
+    set({ components });
+  },
 
   queueIncoming(tool, files) {
     set((state) => ({
@@ -77,11 +91,13 @@ export async function initAppStore(): Promise<void> {
   const store = useAppStore.getState();
   await onEngineStatus(store.setEngine);
   await onRecentsChanged(() => void useAppStore.getState().refreshRecents());
-  const [settings, engine, appInfo] = await Promise.all([
+  const [settings, engine, appInfo, components] = await Promise.all([
     api.getSettings(),
     api.engineStatus(),
     api.appInfo(),
+    api.componentsStatus().catch(() => null),
   ]);
+  if (components) useAppStore.getState().setComponents(components);
   // A status event may have arrived while we were fetching; never overwrite it with older data.
   useAppStore.setState((state) => ({ settings, appInfo, engine: state.engine ?? engine }));
   applyTheme(settings.theme);

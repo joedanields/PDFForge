@@ -21,4 +21,6 @@ SetCompressorDictSize 64
 !macro NSIS_HOOK_PREUNINSTALL
   DeleteRegKey HKCU "${PDFFORGE_SHELL}\PDFForge.Open"
   DeleteRegKey HKCU "${PDFFORGE_SHELL}\PDFForge.Merge"
+  ; Components added after a Lite install are program files, not user data (D-046).
+  RMDir /r "$LOCALAPPDATA\PDFForge\components"
 !macroend

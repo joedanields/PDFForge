@@ -15,7 +15,12 @@ import { join } from "node:path";
 import { chromium } from "playwright-core";
 
 const args = process.argv.slice(2);
-const dir = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--tools");
+const dir = args.find(
+  (a, i) => !a.startsWith("--") && args[i - 1] !== "--tools" && args[i - 1] !== "--components",
+);
+// Lite build (D-046): --components <dist/components> installs the packs through the app first.
+const componentsIdx = args.indexOf("--components");
+const componentsDir = componentsIdx >= 0 ? args[componentsIdx + 1] : null;
 if (!dir) throw new Error("usage: node e2e/release-smoke.mjs <input-dir> [--tools a,b]");
 const toolsIdx = args.indexOf("--tools");
 const only = toolsIdx >= 0 ? new Set(args[toolsIdx + 1].split(",")) : null;
@@ -136,6 +141,25 @@ await page.waitForFunction(
 );
 const status = await invoke("engine_status");
 console.log(`engine ${status.engineVersion} (protocol ${status.protocolVersion}) ready`);
+
+if (componentsDir) {
+  const before = await invoke("components_status");
+  if (!before.every((c) => c.state === "missing")) {
+    throw new Error(`Lite check needs missing components, got ${JSON.stringify(before)}`);
+  }
+  for (const pack of before) {
+    const path = join(componentsDir, pack.packFile);
+    const started = Date.now();
+    await invoke("install_component_file", { path });
+    console.log(
+      `  ✓ installed ${pack.packFile} in ${((Date.now() - started) / 1000).toFixed(1)} s`,
+    );
+  }
+  const after = await invoke("components_status");
+  if (!after.every((c) => c.state === "installed")) {
+    throw new Error(`components not installed: ${JSON.stringify(after)}`);
+  }
+}
 
 // Echo through the real UI.
 await page.evaluate(() => (window.location.hash = "#/tool/echo"));

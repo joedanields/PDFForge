@@ -29,6 +29,13 @@ tauri-plugin-single-instance = "2"
 base64 = "0.22"
 tauri-plugin-updater = "2"
 
+# Lite installer components (D-046): same HTTP/TLS stack as the updater, pinned SHA-256, zip packs.
+reqwest = { version = "0.13", default-features = false, features = ["stream", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+futures-util = { version = "0.3", default-features = false }
+sha2 = "0.10"
+zip = { version = "4", default-features = false, features = ["deflate"] }
+
 [dev-dependencies]
 tempfile = "3"
 

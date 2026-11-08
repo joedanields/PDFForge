@@ -32,6 +32,8 @@ def _cache_dir(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
 def temp_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = tmp_path / "engine-temp"
     monkeypatch.setenv("PDFFORGE_TEMP_ROOT", str(root))
+    # Never read or write the real %LOCALAPPDATA%\PDFForge\components (Lite add-ons).
+    monkeypatch.setenv("PDFFORGE_COMPONENTS_DIR", str(tmp_path / "components"))
     return root
 
 

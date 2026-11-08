@@ -1,4 +1,5 @@
-import { Globe } from "lucide-react";
+import { Globe, PackageX } from "lucide-react";
+import { useComponentReady } from "@/lib/components";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { t, tx } from "@/i18n";
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 export function ToolCard({ tool }: { tool: ToolDef }) {
   const Icon = tool.icon;
   const available = tool.status === "available";
+  const ready = useComponentReady(tool.needs);
   const body = (
     <>
       <div className="flex items-start justify-between gap-2">
@@ -21,6 +23,12 @@ export function ToolCard({ tool }: { tool: ToolDef }) {
           <Icon className="size-6" aria-hidden />
         </span>
         {!available && <Badge variant="soon">{t("badge.comingSoon")}</Badge>}
+        {available && !ready && (
+          <Badge variant="soon" className="gap-1">
+            <PackageX className="size-3" aria-hidden />
+            {t("components.badge")}
+          </Badge>
+        )}
         {available && tool.usesInternet && (
           <Badge variant="soon" className="gap-1">
             <Globe className="size-3" aria-hidden />

@@ -270,6 +270,16 @@ def vendor_components() -> list[Component]:
             [("LibreOffice", read(lo / "license.txt"))],
         )
     )
+    # engine.spec copies these 12 fonts into engine.exe's folder for PDF/A (D-046); their
+    # licence text is part of LibreOffice's license.txt above.
+    components.append(
+        Component(
+            "Liberation fonts from LibreOffice (Sans, Serif, Mono; in the engine, for PDF/A)",
+            lo_version,
+            "SIL OFL 1.1",
+            "engine",
+        )
+    )
     runtime = ROOT / "third_party" / "licenses" / "tesseract-runtime"
     stamp = vendor / "tesseract" / ".pdfforge-vendor"
     if not stamp.exists():

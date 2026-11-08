@@ -27,14 +27,20 @@ pub fn user_dir() -> PathBuf {
     app_data_root().join("tessdata")
 }
 
+/// The models that came with Tesseract: bundled, or added later (Lite installer, D-046).
 pub fn bundled_dir(app: &tauri::AppHandle) -> PathBuf {
-    if cfg!(debug_assertions) {
+    let bundled = if cfg!(debug_assertions) {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../vendor/tesseract/tessdata")
     } else {
         app.path()
             .resource_dir()
             .unwrap_or_else(|_| PathBuf::from("."))
             .join("vendor/tesseract/tessdata")
+    };
+    if bundled.is_dir() {
+        bundled
+    } else {
+        crate::components::added_root().join("tesseract/tessdata")
     }
 }
 
